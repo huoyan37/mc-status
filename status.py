@@ -51,7 +51,7 @@ def make_embed(st):
     if st is None:
         embed = {
             "title": f"🔴  {name}",
-            "description": "## 서버 꺼짐\n지금은 접속할 수 없어요 💤",
+            "description": "## 서버 꺼짐\n지금은 접속할 수 없어요 💤\n\u200b",
             "color": 0xED4245,
             "fields": [],
         }
@@ -61,10 +61,10 @@ def make_embed(st):
             "아무도 없어요 🌙" if online == 0 else "목록 비공개")
         embed = {
             "title": f"🟢  {name}",
-            "description": f"## 👥 {online} / {mx}명\n{bar(online, mx)}",
+            "description": f"## {online} / {mx}명\n{bar(online, mx)}\n\u200b",
             "color": 0x57F287,
             "fields": [
-                {"name": "🎮 접속 중", "value": who},
+                {"name": "🎮 접속 중", "value": who + "\n\u200b"},
                 {"name": "📦 버전", "value": f"`{version}`", "inline": True},
             ],
         }
