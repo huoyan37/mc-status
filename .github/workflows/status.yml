@@ -1,0 +1,50 @@
+name: 마크 서버 상태
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # 5분마다
+  workflow_dispatch:         # 수동 실행 버튼
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mc-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install mcstatus
+
+      - name: 상태 업데이트
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          MC_ADDRESS: ${{ secrets.MC_ADDRESS }}
+          MC_EDITION: ${{ secrets.MC_EDITION }}
+        run: python status.py
+
+      # 메시지 ID 저장 + 60일 동안 활동 없으면 GitHub이 자동 실행을 끄는 것 방지
+      - name: 저장
+        run: |
+          git config user.name "mc-status"
+          git config user.email "mc-status@users.noreply.github.com"
+          git add message_id.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "메시지 ID 저장"
+            git push
+          else
+            last=$(git log -1 --format=%ct)
+            now=$(date +%s)
+            if [ $((now - last)) -gt $((50*24*3600)) ]; then
+              git commit --allow-empty -m "자동 실행 유지"
+              git push
+            fi
+          fi
