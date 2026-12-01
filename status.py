@@ -46,6 +46,9 @@ def make_embed(st):
             embed["fields"].append({"name": "접속 중", "value": "\n".join(names)})
         embed["fields"].append({"name": "버전", "value": version, "inline": True})
     embed["fields"].append({"name": "주소", "value": ADDRESS, "inline": True})
+    now = int(datetime.now(timezone.utc).timestamp())
+    embed["fields"].append({"name": "업데이트",
+                            "value": f"마지막: <t:{now}:R>\n다음: 약 <t:{now + 300}:R>"})
     embed["footer"] = {"text": "약 5분마다 자동 업데이트"}
     embed["timestamp"] = datetime.now(timezone.utc).isoformat()
     return embed
