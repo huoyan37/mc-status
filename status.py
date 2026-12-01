@@ -38,7 +38,6 @@ def make_embeds(st):
     name = server_name()
     now = int(datetime.now(timezone.utc).timestamp())
     nxt = (now // 300 + 1) * 300  # 다음 5분 단위 (35분, 40분, 45분 ...)
-    extra = []
 
     if st is None:
         color = 0xED4245
@@ -58,18 +57,14 @@ def make_embeds(st):
             "fields": [],
         }
         if online == 0:
-            embed["fields"].append({"name": "🎮 접속 중", "value": "아무도 없어요 🌙\n\u200b"})
+            who = "아무도 없어요 🌙"
         elif not names:
-            embed["fields"].append({"name": "🎮 접속 중", "value": "목록 비공개\n\u200b"})
+            who = "목록 비공개"
         else:
-            # 플레이어마다 작은 카드 하나 (스킨 머리 + 이름), 디코 제한 때문에 최대 8명
-            for n in names[:8]:
-                extra.append({
-                    "author": {"name": n, "icon_url": f"https://mc-heads.net/avatar/{n}/64"},
-                    "color": color,
-                })
-            if online > len(names[:8]):
-                extra[-1]["footer"] = {"text": f"외 {online - len(names[:8])}명"}
+            who = "\n".join(f"• {n}" for n in names)
+            if online > len(names):
+                who += f"\n외 {online - len(names)}명"
+        embed["fields"].append({"name": "🎮 접속 중", "value": who + "\n\u200b"})
     info = []
     if st is not None:
         info.append({"name": "📦 버전", "value": f"`{version}`", "inline": True})
@@ -78,14 +73,9 @@ def make_embeds(st):
     embed["thumbnail"] = {"url": f"https://api.mcsrvstat.us/icon/{ADDRESS}"}
     footer = {"text": "5분마다 자동 업데이트"}
 
-    if not extra:
-        # 접속자 카드가 없으면 한 덩어리로
-        embed["fields"] += info
-        embed["footer"] = footer
-        return [embed]
-    # 접속자 카드가 있으면: 위(서버 이름·인원) → 접속자 카드 → 아래(버전·주소·시간)
-    embed["description"] = embed["description"].replace("\n\u200b", "")
-    return [embed] + extra + [{"color": color, "fields": info, "footer": footer}]
+    embed["fields"] += info
+    embed["footer"] = footer
+    return [embed]
 
 
 def call(method, url, body):
