@@ -70,7 +70,7 @@ def make_embed(st):
         }
     embed["fields"].append({"name": "🌐 주소", "value": f"`{ADDRESS}`", "inline": True})
     embed["fields"].append({"name": "⏱️ 다음 업데이트",
-                            "value": f"<t:{nxt}:t> (<t:{nxt}:R>)", "inline": True})
+                            "value": f"<t:{nxt}:t>", "inline": True})
     embed["thumbnail"] = {"url": f"https://api.mcsrvstat.us/icon/{ADDRESS}"}
     embed["footer"] = {"text": "5분마다 자동 업데이트"}
     return embed
