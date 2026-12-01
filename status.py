@@ -47,8 +47,9 @@ def make_embed(st):
         embed["fields"].append({"name": "버전", "value": version, "inline": True})
     embed["fields"].append({"name": "주소", "value": ADDRESS, "inline": True})
     now = int(datetime.now(timezone.utc).timestamp())
-    embed["fields"].append({"name": "업데이트",
-                            "value": f"마지막: <t:{now}:R>\n다음: 약 <t:{now + 300}:R>"})
+    nxt = (now // 300 + 1) * 300  # 다음 5분 단위 (35분, 40분, 45분 ...)
+    embed["fields"].append({"name": "다음 업데이트",
+                            "value": f"<t:{nxt}:t> (<t:{nxt}:R>)"})
     embed["footer"] = {"text": "약 5분마다 자동 업데이트"}
     embed["timestamp"] = datetime.now(timezone.utc).isoformat()
     return embed
