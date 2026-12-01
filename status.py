@@ -11,6 +11,15 @@ WEBHOOK = os.environ["WEBHOOK_URL"].rstrip("/")
 ADDRESS = os.environ["MC_ADDRESS"]
 EDITION = os.environ.get("MC_EDITION", "java").strip().lower() or "java"
 ID_FILE = "message_id.txt"
+NAME_FILE = "server_name.txt"  # 이 파일 내용이 디코에 서버 이름으로 떠요
+
+
+def server_name():
+    if os.path.exists(NAME_FILE):
+        name = open(NAME_FILE, encoding="utf-8").read().strip()
+        if name:
+            return name
+    return "마크 서버"
 
 
 def get_status():
@@ -26,11 +35,12 @@ def get_status():
 
 
 def make_embed(st):
+    name = server_name()
     if st is None:
-        embed = {"title": "🔴 서버 꺼짐", "color": 0xE74C3C, "fields": []}
+        embed = {"title": f"🔴 {name} — 꺼짐", "color": 0xE74C3C, "fields": []}
     else:
         online, mx, names, version = st
-        embed = {"title": f"🟢 서버 켜짐 — {online}/{mx}명", "color": 0x2ECC71,
+        embed = {"title": f"🟢 {name} — {online}/{mx}명", "color": 0x2ECC71,
                  "fields": []}
         if names:
             embed["fields"].append({"name": "접속 중", "value": "\n".join(names)})
