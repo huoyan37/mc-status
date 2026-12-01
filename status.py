@@ -34,24 +34,45 @@ def get_status():
         return None
 
 
+def bar(online, mx, size=10):
+    if mx <= 0:
+        return ""
+    filled = min(size, round(online / mx * size))
+    if online > 0 and filled == 0:
+        filled = 1
+    return "🟩" * filled + "⬛" * (size - filled)
+
+
 def make_embed(st):
     name = server_name()
-    if st is None:
-        embed = {"title": f"🔴 {name} — 꺼짐", "color": 0xE74C3C, "fields": []}
-    else:
-        online, mx, names, version = st
-        embed = {"title": f"🟢 {name} — {online}/{mx}명", "color": 0x2ECC71,
-                 "fields": []}
-        if names:
-            embed["fields"].append({"name": "접속 중", "value": "\n".join(names)})
-        embed["fields"].append({"name": "버전", "value": version, "inline": True})
-    embed["fields"].append({"name": "주소", "value": ADDRESS, "inline": True})
     now = int(datetime.now(timezone.utc).timestamp())
     nxt = (now // 300 + 1) * 300  # 다음 5분 단위 (35분, 40분, 45분 ...)
-    embed["fields"].append({"name": "다음 업데이트",
-                            "value": f"<t:{nxt}:t> (<t:{nxt}:R>)"})
-    embed["footer"] = {"text": "약 5분마다 자동 업데이트"}
-    embed["timestamp"] = datetime.now(timezone.utc).isoformat()
+
+    if st is None:
+        embed = {
+            "title": f"🔴  {name}",
+            "description": "## 서버 꺼짐\n지금은 접속할 수 없어요 💤",
+            "color": 0xED4245,
+            "fields": [],
+        }
+    else:
+        online, mx, names, version = st
+        who = "\n".join(f"• {n}" for n in names) if names else (
+            "아무도 없어요 🌙" if online == 0 else "목록 비공개")
+        embed = {
+            "title": f"🟢  {name}",
+            "description": f"## 👥 {online} / {mx}명\n{bar(online, mx)}",
+            "color": 0x57F287,
+            "fields": [
+                {"name": "🎮 접속 중", "value": who},
+                {"name": "📦 버전", "value": f"`{version}`", "inline": True},
+            ],
+        }
+    embed["fields"].append({"name": "🌐 주소", "value": f"`{ADDRESS}`", "inline": True})
+    embed["fields"].append({"name": "⏱️ 다음 업데이트",
+                            "value": f"<t:{nxt}:t> (<t:{nxt}:R>)", "inline": True})
+    embed["thumbnail"] = {"url": f"https://api.mcsrvstat.us/icon/{ADDRESS}"}
+    embed["footer"] = {"text": "5분마다 자동 업데이트"}
     return embed
 
 
