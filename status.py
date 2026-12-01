@@ -34,46 +34,50 @@ def get_status():
         return None
 
 
-def bar(online, mx, size=10):
-    if mx <= 0:
-        return ""
-    filled = min(size, round(online / mx * size))
-    if online > 0 and filled == 0:
-        filled = 1
-    return "🟩" * filled + "⬛" * (size - filled)
-
-
-def make_embed(st):
+def make_embeds(st):
     name = server_name()
     now = int(datetime.now(timezone.utc).timestamp())
     nxt = (now // 300 + 1) * 300  # 다음 5분 단위 (35분, 40분, 45분 ...)
+    extra = []
 
     if st is None:
+        color = 0xED4245
         embed = {
             "title": f"🔴  {name}",
             "description": "## 서버 꺼짐\n지금은 접속할 수 없어요 💤\n\u200b",
-            "color": 0xED4245,
+            "color": color,
             "fields": [],
         }
     else:
         online, mx, names, version = st
-        who = "\n".join(f"• {n}" for n in names) if names else (
-            "아무도 없어요 🌙" if online == 0 else "목록 비공개")
+        color = 0x57F287
         embed = {
             "title": f"🟢  {name}",
-            "description": f"## {online} / {mx}명\n{bar(online, mx)}\n\u200b",
-            "color": 0x57F287,
-            "fields": [
-                {"name": "🎮 접속 중", "value": who + "\n\u200b"},
-                {"name": "📦 버전", "value": f"`{version}`", "inline": True},
-            ],
+            "description": f"## {online} / {mx}명\n\u200b",
+            "color": color,
+            "fields": [],
         }
+        if online == 0:
+            embed["fields"].append({"name": "🎮 접속 중", "value": "아무도 없어요 🌙\n\u200b"})
+        elif not names:
+            embed["fields"].append({"name": "🎮 접속 중", "value": "목록 비공개\n\u200b"})
+        else:
+            # 플레이어마다 작은 카드 하나 (스킨 머리 + 이름), 디코 제한 때문에 최대 9명
+            for n in names[:9]:
+                extra.append({
+                    "author": {"name": n, "icon_url": f"https://mc-heads.net/avatar/{n}/64"},
+                    "color": color,
+                })
+            if len(names) > 9 or online > len(names[:9]):
+                extra[-1]["footer"] = {"text": f"외 {online - len(names[:9])}명"}
+        embed["fields"].append({"name": "📦 버전", "value": f"`{version}`", "inline": True})
     embed["fields"].append({"name": "🌐 주소", "value": f"`{ADDRESS}`", "inline": True})
     embed["fields"].append({"name": "⏱️ 다음 업데이트",
                             "value": f"<t:{nxt}:t>", "inline": True})
     embed["thumbnail"] = {"url": f"https://api.mcsrvstat.us/icon/{ADDRESS}"}
-    embed["footer"] = {"text": "5분마다 자동 업데이트"}
-    return embed
+    if not extra:
+        embed["footer"] = {"text": "5분마다 자동 업데이트"}
+    return [embed] + extra
 
 
 def call(method, url, body):
@@ -86,7 +90,7 @@ def call(method, url, body):
 
 
 def main():
-    body = {"embeds": [make_embed(get_status())]}
+    body = {"embeds": make_embeds(get_status())}
     msg_id = open(ID_FILE).read().strip() if os.path.exists(ID_FILE) else ""
 
     if msg_id:
